@@ -30,12 +30,18 @@ const sanitizeString = (value, maxLength = 5000) => {
 const validateEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 
 const getClientIp = (req) => {
-  const forwarded = req.headers['x-forwarded-for'];
-  if (typeof forwarded === 'string' && forwarded.length > 0) {
-    return forwarded.split(',')[0].trim();
+  // Prefer platform-set headers: the first x-forwarded-for entry is
+  // client-supplied and rotating it would bypass the form rate limit.
+  for (const name of ['x-vercel-forwarded-for', 'x-real-ip']) {
+    const value = req.headers[name];
+    if (typeof value === 'string' && value.trim()) return value.split(',')[0].trim().slice(0, 64);
   }
-  return req.socket?.remoteAddress || '';
+  return (req.socket?.remoteAddress || '').slice(0, 64);
 };
+
+// encodeURIComponent leaves !'()* unescaped; parentheses/commas would let a
+// crafted email/IP break out of the PostgREST or=(...) rate-limit filter.
+const encodeFilterValue = (value) => encodeURIComponent(value).replace(/[!\'()*]/g, (c) => '%' + c.charCodeAt(0).toString(16).toUpperCase());
 
 const getUserAgent = (req) => req.headers['user-agent'] || '';
 
@@ -74,10 +80,10 @@ const checkRateLimit = async ({ table, email, ipAddress, windowMinutes = 10 }) =
   const since = new Date(Date.now() - windowMinutes * 60 * 1000).toISOString();
   const filters = [];
   if (email) {
-    filters.push(`email.eq.${encodeURIComponent(email)}`);
+    filters.push(`email.eq.${encodeFilterValue(email)}`);
   }
   if (ipAddress) {
-    filters.push(`ip_address.eq.${encodeURIComponent(ipAddress)}`);
+    filters.push(`ip_address.eq.${encodeFilterValue(ipAddress)}`);
   }
   if (!filters.length) {
     return false;
@@ -139,4 +145,5 @@ module.exports = {
   insertRecord,
   sendEmail,
   generateLeadId,
+  encodeFilterValue,
 };

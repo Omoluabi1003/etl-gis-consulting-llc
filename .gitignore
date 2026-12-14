@@ -1,2 +1,5 @@
 assets/images/generated/*.png
 site-dist/
+.env
+.env.*
+!.env.example
