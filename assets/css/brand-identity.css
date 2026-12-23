@@ -99,3 +99,13 @@ body.has-sticky-cta .visual-panel::after{content:"GIS  •  DATA  •  AUTOMATIO
 @media(max-width:1000px){.gateway-home .home-proof-grid{grid-template-columns:1fr 1fr}.gateway-home .paycore-proof{grid-column:1/-1}body.has-sticky-cta .hero-content{grid-template-columns:1fr;gap:32px}body.has-sticky-cta .project-showcase{grid-template-columns:1fr}}
 @media(max-width:900px){.flagship-portfolio .innovation-grid{grid-template-columns:1fr}.flagship-portfolio .innovation-card-wide{grid-column:auto}.flagship-portfolio .innovation-card::before{height:200px}.gateway-home .home-proof-grid{grid-template-columns:1fr}.gateway-home .paycore-proof{grid-column:auto}}
 @media(max-width:700px){.brand>.brand-crest,.ai-brand>.brand-crest,.logo .logo-mark{width:52px;height:52px}.brand-crest{width:56px;height:56px}.article-brand-header{padding:15px 20px}.flagship-portfolio .innovation-card{padding:0 22px 24px}.flagship-portfolio .innovation-card::before{height:180px;margin:0 -22px 22px}.flagship-portfolio .innovation-card::after{top:14px;left:14px}.gateway-home .gateway-section,.gateway-home .home-featured-work{padding-top:68px;padding-bottom:68px}.gateway-home .gateway-grid .service-card{min-height:0}.gateway-home .home-proof-card{padding:0 22px 24px}.gateway-home .home-proof-card::before{height:175px;margin:0 -22px 22px}body.has-sticky-cta>.hero,body.has-sticky-cta .about-hero{padding:72px 0 62px}body.has-sticky-cta>.hero h1,body.has-sticky-cta .about-hero h1{font-size:clamp(2.3rem,12vw,3.4rem)}body.has-sticky-cta .section,body.has-sticky-cta .section-pad{padding-top:64px;padding-bottom:64px}body.has-sticky-cta .section-header,body.has-sticky-cta .project-showcase,body.has-sticky-cta .contact-wrapper,body.has-sticky-cta .map-layout{padding-left:20px;padding-right:20px}}
+
+/* Realistic medallion icons — replace the flat glyph characters.
+   One generated family (navy medallion, luminous blue rim) to match
+   the Omoluabi Agent icon standard. */
+.service-icon { width: 58px; height: 58px; border: none; background: none; font-size: 0; margin-bottom: 30px; }
+.service-icon img { width: 100%; height: 100%; display: block; border-radius: 50%; }
+.flow-icon { padding: 0; border: none; background: none; font-size: 0; }
+.flow-icon img { width: 100%; height: 100%; display: block; border-radius: 50%; }
+.card .icon { display: inline-block; width: 54px; height: 54px; font-size: 0; }
+.card .icon img { width: 100%; height: 100%; display: block; border-radius: 50%; }
