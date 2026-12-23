@@ -777,3 +777,81 @@ chatPromptButtons.forEach((button) => {
         }
     });
 });
+
+/* =====================================================================
+   Omoluabi Agent widget — the ETL front desk agent, built into the site.
+   Replaces the legacy floating chat: its toggle and panel are hidden and
+   every chat opener now opens the agent. The agent lives at
+   omoluabi-agent.vercel.app (embed mode: no splash, visitor tabs only);
+   bookings and leads land in the agent, where the owner sees them.
+   ===================================================================== */
+(function () {
+    var AGENT_URL = 'https://omoluabi-agent.vercel.app/?embed=1';
+    var CREST = 'https://omoluabi-agent.vercel.app/assets/crest.webp';
+
+    var css = [
+        '[data-chat-toggle],[data-floating-chat-panel]{display:none !important;}',
+        '.oa-btn{position:fixed;right:18px;bottom:18px;z-index:9998;display:flex;align-items:center;gap:9px;',
+        'background:#0b1c30;border:1px solid #d9b878;color:#f3e5c3;border-radius:999px;padding:8px 16px 8px 8px;',
+        'font:600 15px/1.1 system-ui,-apple-system,"Segoe UI",sans-serif;cursor:pointer;',
+        'box-shadow:0 12px 32px rgba(2,8,18,.45);}',
+        '.oa-btn img{width:38px;height:38px;border-radius:50%;display:block;}',
+        '.oa-btn:hover{border-color:#f0cd8a;}',
+        '.oa-panel{position:fixed;right:18px;bottom:86px;z-index:9999;width:min(392px,calc(100vw - 24px));',
+        'height:min(600px,calc(100dvh - 110px));background:#0b1c30;border:1px solid rgba(217,184,120,.55);',
+        'border-radius:20px;overflow:hidden;display:none;flex-direction:column;',
+        'box-shadow:0 24px 60px rgba(2,8,18,.55);}',
+        '.oa-panel.open{display:flex;}',
+        '.oa-head{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#0e2440;color:#f3e5c3;',
+        'font:600 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;}',
+        '.oa-head img{width:32px;height:32px;border-radius:50%;}',
+        '.oa-head small{display:block;font-weight:500;color:#9fb1c4;font-size:12px;}',
+        '.oa-x{margin-left:auto;background:transparent;border:1px solid rgba(217,184,120,.5);color:#f3e5c3;',
+        'width:32px;height:32px;border-radius:50%;font-size:16px;cursor:pointer;line-height:1;}',
+        '.oa-frame{flex:1;width:100%;border:0;background:#0b1c30;}',
+        '@media (max-width:640px){.oa-panel{right:0;bottom:0;width:100vw;height:100dvh;border-radius:0;border:0;}',
+        '.oa-btn{bottom:14px;right:14px;}}'
+    ].join('');
+    var style = document.createElement('style');
+    style.textContent = css;
+    document.head.appendChild(style);
+
+    var btn = document.createElement('button');
+    btn.className = 'oa-btn';
+    btn.type = 'button';
+    btn.setAttribute('aria-label', 'Chat with the ETL GIS agent');
+    btn.innerHTML = '<img src="' + CREST + '" alt="">Chat with our agent';
+
+    var panel = document.createElement('div');
+    panel.className = 'oa-panel';
+    panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-label', 'ETL GIS Consulting agent');
+    panel.innerHTML =
+        '<div class="oa-head"><img src="' + CREST + '" alt=""><span>Omoluabi Agent<small>ETL GIS Consulting LLC · answers 24/7</small></span>' +
+        '<button class="oa-x" type="button" aria-label="Close chat">&#10005;</button></div>' +
+        '<iframe class="oa-frame" title="ETL GIS Consulting agent" data-src="' + AGENT_URL + '" allow="microphone"></iframe>';
+
+    document.body.appendChild(btn);
+    document.body.appendChild(panel);
+
+    var frame = panel.querySelector('.oa-frame');
+    var loaded = false;
+    function openPanel() {
+        if (!loaded) { frame.src = frame.getAttribute('data-src'); loaded = true; }
+        panel.classList.add('open');
+    }
+    function closePanel() { panel.classList.remove('open'); }
+    btn.addEventListener('click', function () {
+        if (panel.classList.contains('open')) { closePanel(); } else { openPanel(); }
+    });
+    panel.querySelector('.oa-x').addEventListener('click', closePanel);
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closePanel(); });
+    // Every legacy chat opener now opens the agent instead.
+    document.addEventListener('click', function (e) {
+        if (e.target.closest('[data-chat-open],[data-chat-prompt]')) {
+            e.preventDefault();
+            e.stopPropagation();
+            openPanel();
+        }
+    }, true);
+})();
